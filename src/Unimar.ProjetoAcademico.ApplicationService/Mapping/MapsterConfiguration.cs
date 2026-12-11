@@ -22,6 +22,8 @@ public static class MapsterConfiguration
         if (dateTime is null)
             return null;
 
+        // Utc já indica UTC; Local indica o fuso da máquina e é convertido;
+        // Unspecified não informa o fuso e, neste fluxo, é considerado UTC.
         var utcDateTime = dateTime.Value.Kind switch
         {
             DateTimeKind.Utc => dateTime.Value,
