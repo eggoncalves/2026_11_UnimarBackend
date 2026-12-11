@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+/src/Unimar.ProjetoAcademico.Infra.Data/Firebase/SA/unimar-0512-firebase-adminsdk-fbsvc-f1582b3c3a.json
