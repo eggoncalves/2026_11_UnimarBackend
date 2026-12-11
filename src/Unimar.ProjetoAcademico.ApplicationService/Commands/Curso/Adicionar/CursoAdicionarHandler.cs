@@ -13,7 +13,7 @@ namespace Unimar.ProjetoAcademico.ApplicationService.Commands.Curso.Adicionar
         {
             var curso = request.Adapt<Domain.Entities.Curso>();
 
-            curso.DataCadastro = DateTime.Now.ToUniversalTime();
+            //curso.DataCadastro = DateTime.Now.ToUniversalTime();
 
             if (curso is null)
             {

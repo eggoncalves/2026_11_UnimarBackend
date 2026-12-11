@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Google.Cloud.Firestore" Version="4.7.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.14" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
   </ItemGroup>
@@ -16,6 +17,10 @@
     <ProjectReference Include="..\Unimar.ProjetoAcademico.Domain\Unimar.ProjetoAcademico.Domain.csproj" />
     <ProjectReference Include="..\Unimar.ProjetoAcademico.Infra.CrossCutting.NotificationPattern\Unimar.ProjetoAcademico.Infra.CrossCutting.NotificationPattern.csproj" />
     <ProjectReference Include="..\Unimar.ProjetoAcademico.Infra.CrossCutting.ServiceNotification\Unimar.ProjetoAcademico.Infra.CrossCutting.ServiceNotification.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Firebase\SA\" />
   </ItemGroup>
 
 </Project>

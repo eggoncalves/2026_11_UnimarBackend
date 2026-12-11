@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.Reflection;
 using Unimar.ProjetoAcademico.Domain.Entities;
+using Unimar.ProjetoAcademico.Domain.Entities.Base;
 using Unimar.ProjetoAcademico.Infra.CrossCutting.NotificationPattern.DTOs;
-using Unimar.ProjetoAcademico.Infra.Data.Configurations;
 
 namespace Unimar.ProjetoAcademico.Infra.Data.Context
 {
@@ -31,6 +31,31 @@ namespace Unimar.ProjetoAcademico.Infra.Data.Context
             modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());
 
             base.OnModelCreating(modelBuilder);
+        }
+
+        public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = new CancellationToken())
+        {
+            AtualizarAuditoria();
+            return base.SaveChangesAsync(cancellationToken);
+        }
+
+        private void AtualizarAuditoria()
+        {
+            var agora = DateTime.Now.ToUniversalTime();
+
+            foreach (var entry in ChangeTracker.Entries<EntityBase>())
+            {
+                switch (entry.State)
+                {
+                    case EntityState.Added:
+                        entry.Entity.DataCadastro = agora;
+                        break;
+
+                    //case EntityState.Modified:
+                    //    entry.Entity.DataModficacao = agora;
+                    //    break;
+                }
+            }
         }
     }
 }
