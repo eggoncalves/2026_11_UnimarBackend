@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Security.Principal;
-using System.Text;
-
-namespace Unimar.ProjetoAcademico.Domain.Entities.Base
+﻿namespace Unimar.ProjetoAcademico.Domain.Entities.Base
 {
     public abstract class EntityBase
     {
         public DateTime? DataCadastro { get; set; }
+        //public DateTime? DataModificacao { get; set; }
     }
     
     public abstract class EntityBase<TId> : EntityBase

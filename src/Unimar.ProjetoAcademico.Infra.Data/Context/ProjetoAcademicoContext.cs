@@ -49,10 +49,22 @@ namespace Unimar.ProjetoAcademico.Infra.Data.Context
                 {
                     case EntityState.Added:
                         entry.Entity.DataCadastro = agora;
+                        //entry.CurrentValues
+                        //entry.OriginalValues
                         break;
 
+                        /*
+                         *
+                         * 1 - Eduardo - SI (OriginalValues)
+                         * 1 - Eduardo - ADM (CurrentValues)
+                         *
+                         * Curso mudou de SI para ADM
+                         *
+                         */
+
+
                     //case EntityState.Modified:
-                    //    entry.Entity.DataModficacao = agora;
+                    //    entry.Entity.DataModificacao = agora;
                     //    break;
                 }
             }

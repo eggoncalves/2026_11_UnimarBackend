@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orientação TCC — Professor (EF Core + PostgreSQL) e Disciplina (Firebase)</title>
+<meta name="description" content="Roteiro interativo do TCC: CRUD de Professor com Entity Framework e PostgreSQL, CRUD de Disciplina com Firebase, e relato de experiência do aluno.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#eef1f7; --text:#18202e; --muted:#5a6476;
+  --border:#dfe3ec; --primary:#1d4ed8; --primary-soft:#e6edff; --primary-text:#ffffff;
+  --success:#0f7a55; --success-soft:#e3f5ee; --warn:#9a5b00; --warn-soft:#fff3dc;
+  --danger:#b42323; --danger-soft:#fde8e8; --concept:#6d38c9; --concept-soft:#f1eafe;
+  --ef:#1857c2; --ef-soft:#e4ecfd; --fb:#c25e00; --fb-soft:#fff0e0;
+  --shadow:0 1px 2px rgba(16,24,40,.06),0 4px 16px rgba(16,24,40,.06);
+  --radius:12px; --sidebar-w:300px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e121a; --surface:#151b26; --surface-2:#1b2331; --text:#e6eaf2; --muted:#9aa5b8;
+    --border:#283246; --primary:#6c9bff; --primary-soft:#1a2848; --primary-text:#0b1020;
+    --success:#3fcf95; --success-soft:#11291f; --warn:#f2b552; --warn-soft:#2c2212;
+    --danger:#ff7b7b; --danger-soft:#2e1616; --concept:#b591ff; --concept-soft:#221a38;
+    --ef:#7fb8ff; --ef-soft:#16243d; --fb:#ffb766; --fb-soft:#2d2112;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e121a; --surface:#151b26; --surface-2:#1b2331; --text:#e6eaf2; --muted:#9aa5b8;
+  --border:#283246; --primary:#6c9bff; --primary-soft:#1a2848; --primary-text:#0b1020;
+  --success:#3fcf95; --success-soft:#11291f; --warn:#f2b552; --warn-soft:#2c2212;
+  --danger:#ff7b7b; --danger-soft:#2e1616; --concept:#b591ff; --concept-soft:#221a38;
+  --ef:#7fb8ff; --ef-soft:#16243d; --fb:#ffb766; --fb-soft:#2d2112;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--primary)}
+h1,h2,h3,h4{line-height:1.25;margin:1.4em 0 .5em}
+h2{font-size:1.75rem;margin-top:.2em;letter-spacing:-.01em}
+h3{font-size:1.2rem}
+p{margin:.5em 0 .9em}
+code{font-family:"JetBrains Mono",ui-monospace,Consolas,monospace;background:var(--surface-2);border:1px solid var(--border);padding:.05em .35em;border-radius:6px;font-size:.86em;word-break:break-word}
+table{border-collapse:collapse;width:100%;font-size:.92rem}
+th,td{border:1px solid var(--border);padding:.55em .7em;text-align:left;vertical-align:top}
+th{background:var(--surface-2);font-weight:600}
+.table-wrap{overflow-x:auto;margin:1em 0}
+.table-wrap table{min-width:640px}
+ul,ol{padding-left:1.4em} li{margin:.25em 0}
+
+/* layout */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;white-space:nowrap}
+.brand-logo{width:32px;height:32px;border-radius:9px;background:var(--primary);color:var(--primary-text);display:grid;place-items:center;font-size:.85rem;font-weight:800}
+.brand small{display:block;font-weight:500;color:var(--muted);font-size:.75rem;line-height:1.1}
+.top-progress{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.bar{flex:1;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden;border:1px solid var(--border)}
+.bar>span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--success));transition:width .35s ease}
+.pct{font-variant-numeric:tabular-nums;font-weight:600;font-size:.9rem;min-width:3.2em;text-align:right}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:9px;height:36px;padding:0 12px;cursor:pointer;font:inherit;font-size:.88rem;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);color:var(--primary-text);border-color:var(--primary)}
+.menu-toggle{display:none}
+.layout{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:calc(100vh - 57px)}
+.sidebar{position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto;border-right:1px solid var(--border);background:var(--surface);padding:16px 12px}
+.sidebar h4{margin:1em 8px .3em;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.nav a{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;color:var(--text);text-decoration:none;font-size:.92rem}
+.nav a:hover{background:var(--surface-2)}
+.nav a.active{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.nav .count{font-size:.75rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav .count.done{color:var(--success);font-weight:700}
+main{padding:28px clamp(16px,4vw,48px) 80px;max-width:1000px}
+section.page{display:none}
+section.page.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* components */
+.lead{font-size:1.08rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px;margin:14px 0}
+.callout{border-radius:10px;padding:12px 16px;margin:14px 0;border:1px solid}
+.callout.info{background:var(--primary-soft);border-color:color-mix(in srgb,var(--primary) 30%,transparent)}
+.callout.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.callout.ok{background:var(--success-soft);border-color:color-mix(in srgb,var(--success) 35%,transparent)}
+.callout.concept{background:var(--concept-soft);border-color:color-mix(in srgb,var(--concept) 35%,transparent)}
+.callout strong:first-child{display:block;margin-bottom:2px}
+.callout.danger{background:var(--danger-soft);border-color:color-mix(in srgb,var(--danger) 45%,transparent);border-left:5px solid var(--danger)}
+.callout.danger strong:first-child{color:var(--danger);font-size:1.05rem}
+.countdown{display:block;margin-top:4px;font-weight:700}
+.contact{display:flex;align-items:center;gap:14px;border-left:5px solid var(--success)}
+.contact-icon{font-size:1.6rem}
+.contact-mini{margin:0 8px;font-size:.86rem;display:flex;flex-direction:column;gap:2px}
+.contact-mini a{color:var(--success);text-decoration:none;font-weight:600}
+.contact-mini a:hover{text-decoration:underline}
+.deadline-pill{font-size:.78rem;font-weight:700;color:var(--danger);background:var(--danger-soft);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent);border-radius:99px;padding:3px 10px;white-space:nowrap}
+@media (max-width:900px){.deadline-pill{display:none}}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:.12em .55em;border-radius:99px;letter-spacing:.02em;white-space:nowrap}
+.b-domain{background:var(--concept-soft);color:var(--concept)}
+.b-infra{background:var(--warn-soft);color:var(--warn)}
+.b-app{background:var(--primary-soft);color:var(--primary)}
+.b-ioc{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.b-api{background:var(--success-soft);color:var(--success)}
+.b-tool{background:var(--danger-soft);color:var(--danger)}
+.b-ef{background:var(--ef-soft);color:var(--ef)}
+.b-fb{background:var(--fb-soft);color:var(--fb)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.part-card{border-left:5px solid var(--ef)}
+.part-card.fb{border-left-color:var(--fb)}
+.part-card.tcc{border-left-color:var(--concept)}
+.part-card h3{margin-top:0}
+
+/* steps */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}
+.toolbar label{font-size:.9rem;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer}
+.step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin:10px 0;box-shadow:var(--shadow);overflow:hidden;transition:border-color .2s}
+.step.done{border-color:color-mix(in srgb,var(--success) 50%,var(--border))}
+.step-head{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;user-select:none}
+.step-num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--surface-2);border:1px solid var(--border)}
+.step.done .step-num{background:var(--success);color:#fff;border-color:var(--success)}
+.step-title{flex:1;font-weight:600;min-width:0}
+.step.done .step-title{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
+.step-head .chev{transition:transform .2s;color:var(--muted)}
+.step.open .chev{transform:rotate(90deg)}
+.step-body{display:none;padding:0 18px 16px 58px;border-top:1px dashed var(--border)}
+.step.open .step-body{display:block}
+.step-body dl{display:grid;grid-template-columns:130px 1fr;gap:6px 14px;margin:14px 0}
+.step-body dt{font-weight:600;color:var(--muted);font-size:.86rem}
+.step-body dd{margin:0}
+.files{margin:0;padding:0;list-style:none}
+.files li{margin:2px 0}
+.files li::before{content:"📄 "}
+.files li.edit::before{content:"✏️ "}
+.files li.cmd::before{content:"⌨️ "}
+.done-btn{margin-top:6px}
+.hidden-done .step.done{display:none}
+.hint{margin-top:8px}
+.hint summary{cursor:pointer;color:var(--concept);font-weight:600;font-size:.9rem}
+.phase-title{display:flex;align-items:center;gap:10px;margin:26px 0 4px;font-size:1.02rem}
+.phase-title .line{flex:1;height:1px;background:var(--border)}
+
+/* layer diagram */
+.layers{display:grid;grid-template-columns:150px 1fr 1fr;gap:6px;font-size:.88rem;margin:14px 0}
+.layers .h{font-weight:700;padding:8px;border-radius:8px;text-align:center}
+.layers .l{font-weight:600;padding:8px;display:flex;align-items:center}
+.layers .c{padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--surface)}
+.layers .c.ef{border-left:4px solid var(--ef)}
+.layers .c.fb{border-left:4px solid var(--fb)}
+.layers .c.none{color:var(--muted);font-style:italic;background:var(--surface-2)}
+
+/* comparison */
+.pg{display:flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted);margin:6px 0 10px}
+.pg input{width:80px;font:inherit;padding:4px 8px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.pg-total{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.pg-total .num{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.pg-total .bar{min-width:180px}
+.st-low{color:var(--warn)} .st-ok{color:var(--success)} .st-high{color:var(--danger)}
+.step-body ul.q-list li{margin:.35em 0}
+.toc-doc{counter-reset:cap}
+.toc-doc>li{margin:.5em 0}
+.pager{display:flex;justify-content:space-between;gap:10px;margin-top:36px;padding-top:16px;border-top:1px solid var(--border)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:0;top:57px;width:min(300px,86vw);z-index:25;transform:translateX(-102%);transition:transform .25s;box-shadow:var(--shadow)}
+  .sidebar.open{transform:none}
+  .menu-toggle{display:inline-flex}
+  .brand small{display:none}
+  .step-body{padding-left:18px}
+  .step-body dl{grid-template-columns:1fr}
+  .layers{grid-template-columns:90px 1fr 1fr;font-size:.8rem}
+}
+@media print{
+  .topbar,.sidebar,.toolbar,.pager,.done-btn{display:none!important}
+  .layout{display:block} section.page{display:block!important} .step-body{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="btn menu-toggle" id="menuBtn" aria-label="Abrir menu">☰</button>
+  <div class="brand"><div class="brand-logo">TCC</div><div>Orientação do TCC<small>Unimar · Projeto Acadêmico</small></div></div>
+  <div class="top-progress" title="Progresso geral dos passos">
+    <div class="bar"><span id="barFill"></span></div><span class="pct" id="pct">0%</span>
+  </div>
+  <span class="deadline-pill" title="Entrega obrigatória">Entrega: 15/01/2027</span>
+  <button class="btn" id="themeBtn" title="Alternar tema">◐</button>
+  <button class="btn" id="resetBtn" title="Limpar progresso">↺</button>
+</header>
+
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <h4>Início</h4>
+    <div class="nav">
+      <a href="#visao" data-page="visao">Visão geral</a>
+      <a href="#mapa" data-page="mapa">Mapa das camadas</a>
+    </div>
+    <h4>Roteiro</h4>
+    <div class="nav">
+      <a href="#preparacao" data-page="preparacao">0 · Preparação <span class="count" data-count="preparacao"></span></a>
+      <a href="#professor" data-page="professor">A · Professor (EF + PostgreSQL) <span class="count" data-count="professor"></span></a>
+      <a href="#disciplina" data-page="disciplina">B · Disciplina (Firebase) <span class="count" data-count="disciplina"></span></a>
+    </div>
+    <h4>Entrega do TCC</h4>
+    <div class="nav">
+      <a href="#codigo" data-page="codigo">C · Código no TCC <span class="count" data-count="codigo"></span></a>
+      <a href="#relato" data-page="relato">D · Relato de experiência <span class="count" data-count="relato"></span></a>
+      <a href="#final" data-page="final">Checklist final <span class="count" data-count="final"></span></a>
+    </div>
+    <h4>Dúvidas</h4>
+    <div class="contact-mini">
+      <strong>Eduardo Gustavo Gonçalves</strong>
+      <a href="https://wa.me/5516992071919" target="_blank" rel="noopener">💬 WhatsApp (16) 9.9207-1919</a>
+    </div>
+  </nav>
+
+  <main id="main">
+
+    <!-- ================= VISÃO GERAL ================= -->
+    <section class="page" id="page-visao">
+      <h2>Orientação do TCC</h2>
+      <div class="callout danger deadline">
+        <strong>📅 Entrega obrigatória até 15/01/2027, impreterivelmente</strong>
+        O TCC é de entrega <strong>obrigatória</strong>. Não haverá prorrogação do prazo. <span class="countdown"></span>
+      </div>
+      <p class="lead">Este roteiro mostra <strong>a ordem</strong> em que você deve construir cada parte, de acordo com a arquitetura que já existe no projeto <code>Unimar.ProjetoAcademico</code>. Ele <strong>não traz o código pronto</strong>: em cada passo você recebe o arquivo a criar, a classe do projeto que serve de modelo e como conferir se terminou.</p>
+
+      <div class="grid2">
+        <div class="card part-card">
+          <span class="badge b-ef">Parte A</span>
+          <h3>CRUD de Professor</h3>
+          <p>Persistido com <strong>Entity Framework Core</strong> no <strong>PostgreSQL</strong>.</p>
+          <p style="color:var(--muted);font-size:.9rem">Modelo a seguir: <code>Curso</code> (Entity, Configuration, Repository, UnitOfWork, Migration).</p>
+        </div>
+        <div class="card part-card fb">
+          <span class="badge b-fb">Parte B</span>
+          <h3>CRUD de Disciplina</h3>
+          <p>Persistido no <strong>Firebase (Cloud Firestore)</strong>.</p>
+          <p style="color:var(--muted);font-size:.9rem">Modelo a seguir: <code>AlunoFb</code> (Entity com Id string, Repository com <code>FirestoreDb</code>).</p>
+        </div>
+        <div class="card part-card tcc">
+          <span class="badge b-domain">Partes C e D</span>
+          <h3>Documento do TCC</h3>
+          <p>O <strong>código produzido</strong> e um <strong>relato de experiência</strong> de 20 a 30 páginas sobre construir o backend com EF Core + PostgreSQL e com Firebase.</p>
+        </div>
+      </div>
+
+      <div class="card contact">
+        <div class="contact-icon">💬</div>
+        <div>
+          <strong>Dúvidas? Fale com o professor</strong><br>
+          Eduardo Gustavo Gonçalves · WhatsApp <a href="https://wa.me/5516992071919" target="_blank" rel="noopener">(16) 9.9207-1919</a>
+        </div>
+      </div>
+
+      <h3>Como usar este guia</h3>
+      <ol>
+        <li>Siga as partes na ordem do menu: <strong>0 → A → B → C → D</strong>.</li>
+        <li>Clique em um passo para abrir os detalhes. Ao terminar, marque <strong>“Concluí este passo”</strong>. O progresso fica salvo neste navegador.</li>
+        <li>Só avance quando o <strong>checkpoint</strong> do passo estiver OK. Na maioria dos passos, o checkpoint é a solução compilar.</li>
+        <li>Faça <strong>um commit por passo</strong> (ou por grupo de passos). O histórico do Git vira uma evidência no TCC.</li>
+      </ol>
+
+      <div class="callout concept">
+        <strong>Regra de ouro da arquitetura</strong>
+        Construa sempre <em>de dentro para fora</em>: <span class="badge b-domain">Domain</span> → <span class="badge b-infra">Infra.Data</span> → <span class="badge b-app">ApplicationService</span> → <span class="badge b-ioc">IoC</span> → <span class="badge b-api">Api</span>. Cada camada só pode depender do que já existe abaixo dela, então nessa ordem o código compila a cada passo.
+      </div>
+
+      <h3>Entidades sugeridas</h3>
+      <div class="table-wrap"><table>
+        <tr><th>Entidade</th><th>Tipo do Id</th><th>Campos sugeridos</th><th>Onde persiste</th></tr>
+        <tr><td><code>Professor</code></td><td><code>Guid</code></td><td>Nome, Email, Titulacao (enum: Especialista, Mestre, Doutor), AreaAtuacao</td><td>Tabela <code>TB_Professor</code> (PostgreSQL)</td></tr>
+        <tr><td><code>DisciplinaFb</code></td><td><code>string</code></td><td>Nome, Codigo, CargaHoraria, Ementa, Semestre</td><td>Coleção <code>Disciplinas</code> (Firestore)</td></tr>
+      </table></div>
+      <p style="color:var(--muted);font-size:.9rem">Você pode ajustar os campos com o orientador. O importante é manter a <strong>mesma estrutura de pastas e nomes</strong> do projeto.</p>
+
+      <div class="pager"><span></span><a class="btn primary" href="#mapa">Mapa das camadas →</a></div>
+    </section>
+
+    <!-- ================= MAPA ================= -->
+    <section class="page" id="page-mapa">
+      <h2>Mapa das camadas</h2>
+      <p class="lead">Antes de começar, veja onde cada parte do CRUD fica na solução e o que muda entre os dois tipos de persistência.</p>
+
+      <div class="layers">
+        <div></div><div class="h" style="background:var(--ef-soft);color:var(--ef)">Professor · EF + PostgreSQL</div><div class="h" style="background:var(--fb-soft);color:var(--fb)">Disciplina · Firebase</div>
+
+        <div class="l"><span class="badge b-domain">Domain</span></div>
+        <div class="c ef"><code>Entities/Professor.cs</code> herda <code>EntityBase&lt;Guid&gt;</code></div>
+        <div class="c fb"><code>Entities/DisciplinaFb.cs</code> herda <code>EntityBase&lt;string&gt;</code></div>
+
+        <div class="l"><span class="badge b-domain">Domain</span></div>
+        <div class="c ef"><code>IRepositoryProfessor</code> herda <code>IRepositoryBase&lt;Professor, Guid&gt;</code></div>
+        <div class="c fb"><code>IRepositoryDisciplinaFb</code> é uma interface própria (Get, List, Add, Update, Delete)</div>
+
+        <div class="l"><span class="badge b-infra">Infra.Data</span></div>
+        <div class="c ef"><code>Configurations/ProfessorConfiguration.cs</code></div>
+        <div class="c none">Não existe (sem schema)</div>
+
+        <div class="l"><span class="badge b-infra">Infra.Data</span></div>
+        <div class="c ef"><code>DbSet&lt;Professor&gt;</code> no <code>ProjetoAcademicoContext</code></div>
+        <div class="c none">Não existe (usa <code>FirestoreDb</code>)</div>
+
+        <div class="l"><span class="badge b-infra">Infra.Data</span></div>
+        <div class="c ef"><code>RepositoryProfessor</code> herda <code>RepositoryBase</code></div>
+        <div class="c fb"><code>RepositoryDisciplinaFb(FirestoreDb)</code> com o método <code>Map</code> escrito à mão</div>
+
+        <div class="l"><span class="badge b-tool">Migration</span></div>
+        <div class="c ef"><code>dotnet ef migrations add</code> + <code>database update</code></div>
+        <div class="c none">Não existe (a coleção nasce no primeiro documento)</div>
+
+        <div class="l"><span class="badge b-app">Application</span></div>
+        <div class="c ef"><code>Commands/Professor/*</code> (Request, Response, Handler, Validator)</div>
+        <div class="c fb"><code>Commands/DisciplinaFb/*</code> (Request, Response, Handler, Validator)</div>
+
+        <div class="l"><span class="badge b-app">Application</span></div>
+        <div class="c ef"><code>AppServiceProfessor</code> chama <code>IUnitOfWork.CommitAsync()</code></div>
+        <div class="c fb"><code>AppServiceDisciplinaFb</code>, <strong>sem</strong> UnitOfWork (grava na hora)</div>
+
+        <div class="l"><span class="badge b-ioc">IoC</span></div>
+        <div class="c ef">Registrar AppService + Repository</div>
+        <div class="c fb">Registrar AppService + Repository</div>
+
+        <div class="l"><span class="badge b-api">Api</span></div>
+        <div class="c ef"><code>ProfessorController</code> (Id na rota: <code>{id:guid}</code>)</div>
+        <div class="c fb"><code>DisciplinaFbController</code> (Id string via <code>[FromQuery]</code>)</div>
+      </div>
+
+      <div class="callout info">
+        <strong>Fluxo de uma requisição (igual nos dois CRUDs)</strong>
+        Controller → AppService → <code>IMediator.Send(request)</code> → Validator (FluentValidation, automático) → Handler → Repository → banco. As diferenças entre os dois CRUDs ficam só no <strong>Repository</strong> e no <strong>commit</strong>.
+      </div>
+
+      <div class="pager"><a class="btn" href="#visao">← Visão geral</a><a class="btn primary" href="#preparacao">Começar: Preparação →</a></div>
+    </section>
+
+    <!-- ================= PASSOS (renderizados via JS) ================= -->
+    <section class="page" id="page-preparacao">
+      <h2>0 · Preparação</h2>
+      <p class="lead">Garanta que o ambiente funciona <em>antes</em> de criar qualquer arquivo.</p>
+      <div class="toolbar"><label><input type="checkbox" class="hideDone"> Ocultar passos concluídos</label><button class="btn expandAll">Expandir todos</button></div>
+      <div class="steps" data-steps="preparacao"></div>
+      <div class="pager"><a class="btn" href="#mapa">← Mapa</a><a class="btn primary" href="#professor">Parte A: Professor →</a></div>
+    </section>
+
+    <section class="page" id="page-professor">
+      <h2><span class="badge b-ef">Parte A</span> CRUD de Professor · EF Core + PostgreSQL</h2>
+      <p class="lead">Use o <code>Curso</code> como modelo em <strong>todas</strong> as camadas. Ele já tem o fluxo completo com Configuration, Migration e UnitOfWork.</p>
+      <div class="toolbar"><label><input type="checkbox" class="hideDone"> Ocultar passos concluídos</label><button class="btn expandAll">Expandir todos</button></div>
+      <div class="steps" data-steps="professor"></div>
+      <div class="pager"><a class="btn" href="#preparacao">← Preparação</a><a class="btn primary" href="#disciplina">Parte B: Disciplina →</a></div>
+    </section>
+
+    <section class="page" id="page-disciplina">
+      <h2><span class="badge b-fb">Parte B</span> CRUD de Disciplina · Firebase (Firestore)</h2>
+      <p class="lead">Use o <code>AlunoFb</code> como modelo. A conexão com o Firebase (<code>FirestoreDb</code> singleton) <strong>já está registrada</strong> no <code>RegisterIoC</code>, então você não precisa configurá-la de novo.</p>
+      <div class="toolbar"><label><input type="checkbox" class="hideDone"> Ocultar passos concluídos</label><button class="btn expandAll">Expandir todos</button></div>
+      <div class="steps" data-steps="disciplina"></div>
+      <div class="pager"><a class="btn" href="#professor">← Professor</a><a class="btn primary" href="#codigo">Parte C: Código no TCC →</a></div>
+    </section>
+
+    <!-- ================= C: CÓDIGO ================= -->
+    <section class="page" id="page-codigo">
+      <h2>C · Como colocar o código no TCC</h2>
+      <p class="lead">O código produzido entra no documento de forma <strong>organizada por camada</strong>, não como um “despejo” de arquivos.</p>
+      <div class="toolbar"><label><input type="checkbox" class="hideDone"> Ocultar passos concluídos</label><button class="btn expandAll">Expandir todos</button></div>
+      <div class="steps" data-steps="codigo"></div>
+      <div class="pager"><a class="btn" href="#disciplina">← Disciplina</a><a class="btn primary" href="#relato">Parte D: Relato de experiência →</a></div>
+    </section>
+
+    <!-- ================= D: RELATO ================= -->
+    <section class="page" id="page-relato">
+      <h2>D · Relato de experiência</h2>
+      <p class="lead">Esta parte não é um manual técnico. É o <strong>seu relato</strong> de como foi construir um backend que conversa com dois mundos diferentes: o <strong>Entity Framework com PostgreSQL</strong> e o <strong>Firebase</strong>. Conte o que você esperava, o que encontrou, onde travou, como resolveu e o que aprendeu.</p>
+
+      <div class="card pg-total">
+        <div><div style="font-size:.8rem;color:var(--muted)">Páginas escritas</div><div class="num" id="pgNum">0</div></div>
+        <div class="bar" style="flex:1"><span id="pgBar"></span></div>
+        <div id="pgStatus" style="font-weight:600"></div>
+      </div>
+      <p style="color:var(--muted);font-size:.88rem;margin-top:-4px">Meta: <strong>20 a 30 páginas</strong>, contando só os capítulos abaixo. Capa, folha de rosto, resumo, sumário e referências ficam fora da conta. Abra cada capítulo e informe quantas páginas já escreveu.</p>
+
+      <h3>Regras para todos os trabalhos</h3>
+      <ul>
+        <li><strong>Escreva em primeira pessoa.</strong> É um relato: “eu decidi”, “percebi que”, “tive dificuldade em”.</li>
+        <li><strong>Escreva para um colega de outro curso.</strong> Quando usar um termo técnico, explique-o em uma frase com as suas palavras.</li>
+        <li><strong>Pouco código.</strong> No máximo um trecho curto quando ele ajudar a contar a história. O código completo está no repositório (Parte C).</li>
+        <li><strong>Mostre, não só conte.</strong> Use os prints da Parte C e as anotações do diário de bordo como evidência.</li>
+        <li><strong>Siga a numeração e os títulos dos capítulos abaixo.</strong> Assim todos os trabalhos têm a mesma estrutura. Dentro de cada capítulo, as seções podem ser adaptadas.</li>
+        <li>A formatação (fonte, margens, citações e referências) segue o manual de TCC da Unimar.</li>
+      </ul>
+
+      <h3>Capítulos</h3>
+      <div class="toolbar"><label><input type="checkbox" class="hideDone"> Ocultar capítulos concluídos</label><button class="btn expandAll">Expandir todos</button></div>
+      <div class="steps" data-steps="relato"></div>
+
+      <div class="pager"><a class="btn" href="#codigo">← Código no TCC</a><a class="btn primary" href="#final">Checklist final →</a></div>
+    </section>
+
+    <!-- ================= FINAL ================= -->
+    <section class="page" id="page-final">
+      <h2>Checklist final de entrega</h2>
+      <p class="lead">Confira cada item antes de enviar o TCC ao orientador.</p>
+      <div class="callout danger deadline">
+        <strong>📅 Prazo final: 15/01/2027, impreterivelmente</strong>
+        A entrega do TCC é <strong>obrigatória</strong>. Não deixe para os últimos dias. <span class="countdown"></span>
+      </div>
+      <div class="steps" data-steps="final"></div>
+      <div class="card" id="summaryCard"></div>
+      <div class="pager"><a class="btn" href="#relato">← Relato de experiência</a><button class="btn" onclick="window.print()">🖨 Imprimir roteiro</button></div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* =========================================================
+   DADOS DO ROTEIRO
+   files: n = novo, e = editar, c = comando
+   ========================================================= */
+const L = {domain:['Domain','b-domain'],infra:['Infra.Data','b-infra'],app:['ApplicationService','b-app'],ioc:['IoC','b-ioc'],api:['Api','b-api'],tool:['Ferramenta','b-tool'],doc:['Documento','b-domain']};
+const D = 'src/Unimar.ProjetoAcademico.Domain/';
+const I = 'src/Unimar.ProjetoAcademico.Infra.Data/';
+const A = 'src/Unimar.ProjetoAcademico.ApplicationService/';
+const C = 'src/Unimar.ProjetoAcademico.Infra.CrossCutting.IoC/';
+const P = 'src/Unimar.ProjetoAcademico.Api/';
+
+const STEPS = {
+preparacao:[
+ {phase:'Ambiente'},
+ {id:'p1',layer:'tool',title:'Criar uma branch para o TCC',
+  files:[['c','git checkout -b tcc/professor-disciplina']],
+  what:'Isole o trabalho do TCC. Faça commits pequenos, um por passo deste roteiro.',
+  check:'<code>git status</code> mostra a nova branch.'},
+ {id:'p2',layer:'tool',title:'Compilar e rodar a solução atual',
+  files:[['c','dotnet build Unimar.slnx'],['c','dotnet run --project src/Unimar.ProjetoAcademico.Api']],
+  what:'Antes de mudar qualquer coisa, a solução precisa compilar e o Swagger precisa abrir.',
+  check:'Os endpoints <code>Curso</code> e <code>AlunoFb</code> respondem no Swagger.'},
+ {id:'p3',layer:'tool',title:'Conferir as duas conexões: PostgreSQL e Firebase',
+  files:[['e',P+'appsettings.Development.json (ou User Secrets)']],
+  what:'Confira se existem a chave <code>ConnectionStrings:UnimarProjetoAcademicoConnection</code> e a seção <code>Firebase</code> (<code>ProjectId</code>, <code>ServiceAccountPath</code>).',
+  check:'<code>GET /api/Curso/listar</code> (PostgreSQL) e <code>GET /api/AlunoFb/listar</code> (Firestore) respondem sem erro.',
+  hint:'Se o Firebase falhar, confira se o caminho do JSON da Service Account existe na sua máquina.'},
+ {id:'p4',layer:'tool',title:'Instalar a ferramenta dotnet-ef',
+  files:[['c','dotnet tool install --global dotnet-ef']],
+  what:'A ferramenta é necessária para gerar a migration do Professor. Os comandos completos estão em <code>Infra.Data/Migrations/README.md</code>.',
+  check:'<code>dotnet ef --version</code> mostra a versão.'},
+ {id:'p5',layer:'tool',title:'Estudar o caminho completo de Curso e de AlunoFb',
+  files:[['e','CursoController → AppServiceCurso → CursoAdicionarHandler → RepositoryCurso'],['e','AlunoFbController → AppServiceAlunoFb → AlunoFbAdicionarHandler → RepositoryAlunoFb']],
+  what:'Siga uma requisição “Adicionar” do Controller até o banco nos dois exemplos e anote onde eles diferem. Registre essas anotações no seu diário de bordo.',
+  check:'Você sabe explicar por que <code>AppServiceCurso</code> recebe <code>IUnitOfWork</code> e <code>AppServiceAlunoFb</code> não.'},
+ {id:'p6',layer:'doc',title:'Começar o diário de bordo',
+  files:[['n','diario-de-bordo.md (ou um caderno)']],
+  what:'A cada sessão de trabalho, anote: a data, o que fez, o que travou, como resolveu e <strong>como se sentiu</strong>. O relato da Parte D será escrito a partir dessas anotações, e sem elas os detalhes se perdem.',
+  check:'O diário tem a primeira entrada (o estudo do passo anterior).'}
+],
+
+professor:[
+ {phase:'1 · Domain: o modelo'},
+ {id:'a1',layer:'domain',title:'Criar o enum de titulação (opcional)',
+  files:[['n',D+'Enumerators/EnumTitulacao.cs']],
+  ref:'<code>EnumPeriodo.cs</code> (com <code>[Description]</code>)',
+  what:'Valores como Especialista, Mestre e Doutor. O contexto já converte enums para <code>string</code> no banco (<code>ConfigureConventions</code>).',
+  check:'A solução compila.'},
+ {id:'a2',layer:'domain',title:'Criar a entidade Professor',
+  files:[['n',D+'Entities/Professor.cs']],
+  ref:'<code>Curso.cs</code>: herdar <code>EntityBase&lt;Guid&gt;</code>',
+  what:'Crie só as propriedades. <code>Id</code> e <code>DataCadastro</code> já vêm da classe base.',
+  check:'A solução compila.'},
+ {id:'a3',layer:'domain',title:'Criar a interface do repositório',
+  files:[['n',D+'Interfaces/Repositories/IRepositoryProfessor.cs']],
+  ref:'<code>IRepositoryCurso.cs</code>: herdar <code>IRepositoryBase&lt;Professor, Guid&gt;</code>',
+  what:'Não declare métodos: List, Get, Add, Update e Delete já vêm de <code>IRepositoryBase</code>.',
+  check:'A solução compila.'},
+
+ {phase:'2 · Infra.Data: o mapeamento e a persistência'},
+ {id:'a4',layer:'infra',title:'Criar a configuração da tabela (Fluent API)',
+  files:[['n',I+'Configurations/ProfessorConfiguration.cs']],
+  ref:'<code>CursoConfiguration.cs</code>',
+  what:'Defina a chave, os tamanhos máximos, a obrigatoriedade e <code>ToTable("TB_Professor")</code>. Não precisa registrar a classe: o contexto usa <code>ApplyConfigurationsFromAssembly</code>.',
+  check:'A solução compila.'},
+ {id:'a5',layer:'infra',title:'Adicionar o DbSet no contexto',
+  files:[['e',I+'Context/ProjetoAcademicoContext.cs']],
+  ref:'<code>DbSet&lt;Curso&gt; CursoSet</code>',
+  what:'Adicione <code>ProfessorSet</code>. O <code>DataCadastro</code> será preenchido automaticamente em <code>AtualizarAuditoria()</code>.',
+  check:'A solução compila.'},
+ {id:'a6',layer:'infra',title:'Criar o repositório concreto',
+  files:[['n',I+'Repositories/RepositoryProfessor.cs']],
+  ref:'<code>RepositoryCurso.cs</code> (uma linha, herda <code>RepositoryBase</code>)',
+  what:'Implemente <code>IRepositoryProfessor</code> reaproveitando <code>RepositoryBase&lt;ProjetoAcademicoContext, Professor, Guid&gt;</code>.',
+  check:'A solução compila.'},
+ {id:'a7',layer:'tool',title:'Gerar a migration',
+  files:[['c','dotnet ef migrations add CriacaoTabelaProfessor --project ./src/Unimar.ProjetoAcademico.Infra.Data/... --startup-project ./src/Unimar.ProjetoAcademico.Api/... -c ProjetoAcademicoContext']],
+  ref:'<code>Migrations/README.md</code> (comando completo)',
+  what:'Rode o comando na raiz do repositório e <strong>leia</strong> o arquivo gerado antes de aplicar.',
+  check:'O novo arquivo em <code>Migrations/</code> contém <strong>só</strong> o <code>CreateTable("TB_Professor")</code>, sem mexer em Curso ou Aluno.',
+  hint:'Se a migration trouxer alterações inesperadas em outras tabelas, apague-a com <code>dotnet ef migrations remove</code> e revise a Configuration.'},
+ {id:'a8',layer:'tool',title:'Aplicar a migration no banco',
+  files:[['c','dotnet ef database update ... -c ProjetoAcademicoContext']],
+  what:'A tabela passa a existir no PostgreSQL.',
+  check:'O comando termina com <code>Done.</code>, sem erros. A confirmação de que a tabela funciona virá pelo Swagger, no passo de testes. <strong>Tire um print do terminal para o TCC.</strong>'},
+
+ {phase:'3 · ApplicationService: os casos de uso (CQRS)'},
+ {id:'a9',layer:'app',title:'Command Adicionar',
+  files:[['n',A+'Commands/Professor/Adicionar/ProfessorAdicionarRequest.cs'],['n','.../ProfessorAdicionarResponse.cs'],['n','.../ProfessorAdicionarValidator.cs'],['n','.../ProfessorAdicionarHandler.cs']],
+  ref:'<code>Commands/Curso/Adicionar/*</code>',
+  what:'Crie os quatro arquivos nesta ordem: Request → Response → Validator → Handler. O Handler <strong>não salva</strong>: ele só chama <code>AddAsync</code>. Quem salva é o UnitOfWork no AppService.',
+  check:'A solução compila.'},
+ {id:'a10',layer:'app',title:'Command Listar',
+  files:[['n',A+'Commands/Professor/Listar/ (Request, Response, Handler)']],
+  ref:'<code>Commands/Curso/Listar/*</code>',
+  what:'Liste e converta para a Response com Mapster.',
+  check:'A solução compila.'},
+ {id:'a11',layer:'app',title:'Command Obter (por Id)',
+  files:[['n',A+'Commands/Professor/Obter/ (Request, Response, Handler, Validator)']],
+  ref:'<code>Commands/Curso/Obter/*</code>',
+  what:'Quando o Id não existir, adicione uma notificação (“Professor não encontrado”) em vez de lançar exceção.',
+  check:'A solução compila.'},
+ {id:'a12',layer:'app',title:'Command Atualizar',
+  files:[['n',A+'Commands/Professor/Atualizar/ (Request, Response, Handler, Validator)']],
+  ref:'<code>Commands/Curso/Atualizar/*</code>',
+  what:'Busque a entidade, valide se ela existe, aplique as mudanças e chame <code>Update</code>.',
+  check:'A solução compila.'},
+ {id:'a13',layer:'app',title:'Command Excluir',
+  files:[['n',A+'Commands/Professor/Excluir/ (Request, Response, Handler, Validator)']],
+  ref:'<code>Commands/Curso/Excluir/*</code>',
+  what:'Busque, valide se existe e chame <code>Delete</code>.',
+  check:'A solução compila.'},
+ {id:'a14',layer:'app',title:'Mapeamento de data (se a Response tiver DataCadastro)',
+  files:[['e',A+'Mapping/MapsterConfiguration.cs']],
+  ref:'Configuração <code>Curso → CursoListarResponse</code>',
+  what:'Repita a conversão para o fuso de São Paulo em <code>Professor → ProfessorListarResponse</code>.',
+  check:'A solução compila.'},
+ {id:'a15',layer:'app',title:'Interface do AppService',
+  files:[['n',A+'Interfaces/Services/IAppServiceProfessor.cs']],
+  ref:'<code>IAppServiceCurso.cs</code>',
+  what:'Declare os cinco métodos e herde <code>IServiceNotification</code>.',
+  check:'A solução compila.'},
+ {id:'a16',layer:'app',title:'Implementação do AppService (com UnitOfWork)',
+  files:[['n',A+'AppService/AppServiceProfessor.cs']],
+  ref:'<code>AppServiceCurso.cs</code>',
+  what:'Receba <code>IMediator</code> e <code>IUnitOfWork</code>. Em Adicionar, Atualizar e Excluir, chame <code>CommitAsync()</code> <strong>somente se</strong> não houver notificações.',
+  check:'A solução compila.',
+  hint:'Este é o ponto que mais diferencia EF de Firebase: aqui a gravação é transacional e acontece num único <code>SaveChangesAsync</code>.'},
+
+ {phase:'4 · IoC: ligar as peças'},
+ {id:'a17',layer:'ioc',title:'Registrar AppService e Repository',
+  files:[['e',C+'RegisterIoC.cs']],
+  ref:'Linhas de <code>IAppServiceCurso</code> e <code>IRepositoryCurso</code>',
+  what:'Use <code>AddScoped</code> para <code>IAppServiceProfessor</code> e <code>IRepositoryProfessor</code>. Handlers e Validators são registrados automaticamente (Mediator e FluentValidation).',
+  check:'A API sobe sem erro de injeção de dependência.'},
+
+ {phase:'5 · Api: expor os endpoints'},
+ {id:'a18',layer:'api',title:'Criar o ProfessorController',
+  files:[['n',P+'Controllers/ProfessorController.cs']],
+  ref:'<code>CursoController.cs</code>',
+  what:'Crie as rotas <code>obter/{id:guid}</code>, <code>listar</code>, <code>adicionar</code>, <code>atualizar</code> e <code>excluir/{id:guid}</code>, devolvendo sempre <code>RespostaCustomizada(...)</code>.',
+  check:'O grupo <strong>Professor</strong> aparece no Swagger.'},
+ {id:'a19',layer:'tool',title:'Testar o CRUD completo',
+  files:[['e','Swagger']],
+  what:'Teste nesta sequência: adicionar → listar → obter → atualizar → obter → excluir → obter (deve retornar notificação). Teste também um POST inválido (nome vazio).',
+  check:'Todos os cenários retornam o esperado no Swagger, e <code>listar</code> / <code>obter</code> mostram cada mudança. <strong>Tire prints para o TCC.</strong>'},
+ {id:'a20',layer:'tool',title:'Commit da Parte A',
+  files:[['c','git commit -m "Adiciona CRUD de Professor (EF Core + PostgreSQL)"']],
+  check:'O working tree está limpo.'}
+],
+
+disciplina:[
+ {phase:'1 · Domain: o modelo'},
+ {id:'b1',layer:'domain',title:'Criar a entidade DisciplinaFb',
+  files:[['n',D+'Entities/DisciplinaFb.cs']],
+  ref:'<code>AlunoFb.cs</code>: herdar <code>EntityBase&lt;string&gt;</code>',
+  what:'O Id é <code>string</code> porque quem gera o Id é o Firestore.',
+  check:'A solução compila.'},
+ {id:'b2',layer:'domain',title:'Criar a interface do repositório',
+  files:[['n',D+'Interfaces/Repositories/IRepositoryDisciplinaFb.cs']],
+  ref:'Região “Operações de persistência” de <code>IRepositoryAlunoFb.cs</code>',
+  what:'Declare <code>GetByIdAsync</code>, <code>ListAsync</code>, <code>AddAsync</code> (retorna o Id), <code>UpdateAsync</code> e <code>DeleteAsync</code>. <strong>Não</strong> herde <code>IRepositoryBase</code>: ela depende de <code>IQueryable</code> e EF.',
+  check:'A solução compila.'},
+
+ {phase:'2 · Infra.Data: o acesso ao Firestore'},
+ {id:'b3',layer:'infra',title:'Criar o repositório do Firestore',
+  files:[['n',I+'Repositories/RepositoryDisciplinaFb.cs']],
+  ref:'<code>RepositoryAlunoFb.cs</code>',
+  what:'Receba <code>FirestoreDb</code> no construtor, use uma constante de coleção (<code>"Disciplinas"</code>), escreva o método <code>Map(DocumentSnapshot)</code> e grave os campos em <em>camelCase</em>. No Add, preencha <code>dataCadastro</code> manualmente com <code>Timestamp</code>.',
+  check:'A solução compila.',
+  hint:'Repare no que <strong>não</strong> existe aqui: Configuration, DbSet, Migration e UnitOfWork. Cada gravação vai direto para a nuvem. Anote no diário de bordo como foi perceber essa diferença.'},
+ {id:'b4',layer:'tool',title:'Entender por que não existe migration',
+  what:'O Firestore não tem schema: a coleção <code>Disciplinas</code> passa a existir quando o primeiro documento é gravado. A consistência dos campos depende do seu <code>Map</code> e dos Validators.',
+  check:'Você sabe explicar a diferença entre “schema no banco” (PostgreSQL) e “schema na aplicação” (Firestore).'},
+
+ {phase:'3 · ApplicationService: os casos de uso (CQRS)'},
+ {id:'b5',layer:'app',title:'Command Adicionar',
+  files:[['n',A+'Commands/DisciplinaFb/Adicionar/ (Request, Response, Validator, Handler)']],
+  ref:'<code>Commands/AlunoFb/Adicionar/*</code>',
+  what:'O Handler chama <code>AddAsync</code> e devolve o Id gerado pelo Firestore na Response.',
+  check:'A solução compila.'},
+ {id:'b6',layer:'app',title:'Command Listar',
+  files:[['n',A+'Commands/DisciplinaFb/Listar/ (Request, Response, Handler)']],
+  ref:'<code>Commands/AlunoFb/Listar/*</code>',
+  check:'A solução compila.'},
+ {id:'b7',layer:'app',title:'Command Obter (por Id)',
+  files:[['n',A+'Commands/DisciplinaFb/Obter/ (Request, Response, Handler)']],
+  ref:'<code>Commands/AlunoFb/Obter/*</code>',
+  what:'Quando o documento não existir (<code>snap.Exists == false</code>), devolva uma notificação.',
+  check:'A solução compila.'},
+ {id:'b8',layer:'app',title:'Command Atualizar',
+  files:[['n',A+'Commands/DisciplinaFb/Atualizar/ (Request, Response, Validator, Handler)']],
+  ref:'<code>Commands/AlunoFb/Atualizar/*</code>',
+  what:'Verifique se o documento existe <strong>antes</strong> de atualizar. Sem essa verificação, o <code>SetAsync(..., MergeAll)</code> cria um documento novo.',
+  check:'A solução compila.'},
+ {id:'b9',layer:'app',title:'Command Excluir',
+  files:[['n',A+'Commands/DisciplinaFb/Excluir/ (Request, Response, Handler)']],
+  ref:'<code>Commands/AlunoFb/Excluir/*</code>',
+  what:'Verifique se o documento existe antes de excluir, para devolver a notificação correta.',
+  check:'A solução compila.'},
+ {id:'b10',layer:'app',title:'Interface do AppService',
+  files:[['n',A+'Interfaces/Services/IAppServiceDisciplinaFb.cs']],
+  ref:'<code>IAppServiceAlunoFb.cs</code>',
+  what:'Declare os cinco métodos e herde <code>IServiceNotification</code>.',
+  check:'A solução compila.'},
+ {id:'b11',layer:'app',title:'Implementação do AppService (sem UnitOfWork)',
+  files:[['n',A+'AppService/AppServiceDisciplinaFb.cs']],
+  ref:'<code>AppServiceAlunoFb.cs</code>',
+  what:'Receba apenas <code>IMediator</code>. Não há commit, porque o Firestore grava na hora.',
+  check:'A solução compila.',
+  hint:'Escolha <strong>um</strong> padrão de nomes (<code>ListarAsync</code> como em Curso ou <code>Listar</code> como em AlunoFb) e use o mesmo nos dois CRUDs do TCC.'},
+
+ {phase:'4 · IoC: ligar as peças'},
+ {id:'b12',layer:'ioc',title:'Registrar AppService e Repository',
+  files:[['e',C+'RegisterIoC.cs']],
+  ref:'Linhas de <code>IAppServiceAlunoFb</code> e <code>IRepositoryAlunoFb</code>',
+  what:'Registre com <code>AddScoped</code>. O <code>FirestoreDb</code> já está registrado como <strong>Singleton</strong> na região “Firebase”.',
+  check:'A API sobe sem erro de injeção de dependência.'},
+
+ {phase:'5 · Api: expor os endpoints'},
+ {id:'b13',layer:'api',title:'Criar o DisciplinaFbController',
+  files:[['n',P+'Controllers/DisciplinaFbController.cs']],
+  ref:'<code>AlunoFbController.cs</code>',
+  what:'O Id é <code>string</code> e chega via <code>[FromQuery]</code>, não com <code>{id:guid}</code>.',
+  check:'O grupo <strong>DisciplinaFb</strong> aparece no Swagger.'},
+ {id:'b14',layer:'tool',title:'Testar o CRUD completo',
+  files:[['e','Swagger + console do Firebase']],
+  what:'Teste no Swagger a mesma sequência da Parte A. Deixe o console do Firebase aberto e veja os documentos aparecendo e mudando a cada operação.',
+  check:'Todos os cenários retornam o esperado no Swagger e a coleção <code>Disciplinas</code> reflete cada operação no console do Firebase. <strong>Tire prints para o TCC.</strong>'},
+ {id:'b15',layer:'app',title:'(Extra) Um filtro de consulta',
+  files:[['n',A+'Commands/DisciplinaFb/ObterPorNome/*']],
+  ref:'<code>ListByNomeAsync</code> / <code>Commands/AlunoFb/ObterPorNome</code>',
+  what:'Implemente uma busca por prefixo de nome ou por semestre. Isso enriquece o seu relato sobre como é consultar dados em cada banco.',
+  check:'O endpoint retorna apenas os documentos filtrados.'},
+ {id:'b16',layer:'tool',title:'Commit da Parte B',
+  files:[['c','git commit -m "Adiciona CRUD de Disciplina (Firebase Firestore)"']],
+  check:'O working tree está limpo.'}
+],
+
+codigo:[
+ {id:'c1',layer:'doc',title:'Publicar o código em um repositório',
+  what:'Coloque o link do repositório (GitHub/GitLab) no documento.',
+  check:'Um clone limpo do repositório compila.'},
+ {id:'c6',layer:'doc',title:'Evidências de funcionamento',
+  what:'Inclua prints do Swagger (requisição e resposta) de cada operação do CRUD, para Professor e para Disciplina, e prints da coleção <code>Disciplinas</code> no console do Firebase.',
+  check:'Cada print tem legenda e fonte (“Fonte: o autor”).'}
+],
+
+final:[
+ {id:'f1',layer:'tool',title:'Professor: CRUD completo funcionando com PostgreSQL',check:'A migration foi aplicada e os cinco endpoints foram testados no Swagger.'},
+ {id:'f2',layer:'tool',title:'Disciplina: CRUD completo funcionando com Firestore',check:'Os cinco endpoints foram testados no Swagger e a coleção está visível no console do Firebase.'},
+ {id:'f3',layer:'tool',title:'Validações e notificações testadas nos dois CRUDs',check:'Entrada inválida e Id inexistente retornam notificações, sem erro 500.'},
+ {id:'f4',layer:'doc',title:'Código no TCC (repositório + evidências de funcionamento)',check:'Parte C concluída.'},
+ {id:'f5',layer:'doc',title:'Relato de experiência escrito (20 a 30 páginas)',check:'Os 7 capítulos da Parte D foram escritos e o contador de páginas está dentro da meta.'},
+ {id:'f7',layer:'doc',title:'Referências oficiais citadas',check:'Documentação da Microsoft (EF Core, ASP.NET Core), e do Google Firebase.'}
+]
+};
+
+STEPS.relato = [
+ {id:'r1',layer:'doc',pages:[2,3],title:'Capítulo 1 · Introdução',
+  what:'Apresente o trabalho e, principalmente, <strong>por que ele importa para você</strong>.',
+  sections:['1.1 Contextualização','1.2 Motivação pessoal','1.3 Objetivos (geral e específicos)','1.4 Como este trabalho está organizado'],
+  questions:['Por que construir um mesmo backend com dois tipos de banco é um bom exercício?','O que você esperava aprender quando começou?','Qual é o objetivo geral do trabalho, em uma frase?']},
+ {id:'r2',layer:'doc',pages:[2,3],title:'Capítulo 2 · Meu ponto de partida',
+  what:'Descreva quem você era, tecnicamente, antes do projeto e o que encontrou ao começar.',
+  sections:['2.1 O que eu já sabia (e o que não sabia)','2.2 O projeto que recebi como base','2.3 Ambiente e ferramentas que usei'],
+  questions:['Você já tinha usado um banco relacional? E um banco NoSQL?','Qual foi a sua primeira impressão ao abrir uma solução dividida em tantas camadas?','Que ferramentas eram novas para você (Visual Studio, Swagger, dotnet-ef, console do Firebase, Git)?'],
+  include:'Um desenho simples das camadas do projeto, feito por você, com as suas palavras.'},
+ {id:'r3',layer:'doc',pages:[5,7],title:'Capítulo 3 · Minha jornada com Entity Framework e PostgreSQL',
+  what:'Conte como foi construir o CRUD de Professor, do primeiro arquivo ao primeiro registro salvo no banco.',
+  sections:['3.1 Como planejei a construção','3.2 Construindo camada por camada','3.3 O momento da migration','3.4 Dificuldades e como as resolvi','3.5 O resultado'],
+  questions:['Seguir o Curso como modelo ajudou ou atrapalhou? Por quê?','O que você só entendeu depois de errar?','Como foi criar a tabela com uma migration, sem escrever SQL?','Com as suas palavras: para que serve o UnitOfWork?','Qual erro levou mais tempo para resolver, e onde você encontrou a solução?'],
+  include:'Prints do Swagger e do terminal da migration, e trechos do diário de bordo.'},
+ {id:'r4',layer:'doc',pages:[5,7],title:'Capítulo 4 · Minha jornada com o Firebase',
+  what:'Conte como foi construir o CRUD de Disciplina e trabalhar com um banco sem tabelas.',
+  sections:['4.1 Primeiro contato com o Firebase','4.2 Construindo camada por camada','4.3 Sem tabela e sem migration: como foi?','4.4 Dificuldades e como as resolvi','4.5 O resultado'],
+  questions:['O que mudou na sua forma de pensar quando os dados viraram “documentos” em vez de linhas?','Como foi escrever à mão a conversão de cada campo (o método Map)?'],
+  include:'Prints do Swagger e da coleção no console do Firebase, e trechos do diário de bordo.'},
+ {id:'r5',layer:'doc',pages:[3,5],title:'Capítulo 5 · Lado a lado: minha percepção',
+  what:'Compare as duas experiências <strong>do seu ponto de vista</strong>. Não é preciso provar qual é melhor, e sim mostrar o que você sentiu e por quê.',
+  sections:['5.1 Curva de aprendizado','5.2 Produtividade no dia a dia','5.3 Confiança nos dados','5.4 O que mais gostei e o que menos gostei em cada um'],
+  questions:['Em qual dos dois você avançou mais rápido? Em qual errou mais?','Em qual você se sentiu mais seguro de que os dados estavam corretos?','Se fosse começar um projeto pessoal amanhã, qual escolheria? Por quê?'],
+  include:'Um quadro-resumo com a sua nota (1 a 5) para cada aspecto, em cada banco, com uma frase justificando cada nota.'},
+ {id:'r7',layer:'doc',pages:[2,3],title:'Capítulo 6 · Aprendizados e o que eu faria diferente',
+  what:'Reúna o que você leva desta experiência.',
+  sections:['6.1 Aprendizados técnicos','6.2 Aprendizados pessoais (organização, pesquisa, persistência)','6.3 O que eu faria diferente'],
+  questions:['Quais três coisas você sabe fazer hoje que não sabia antes do projeto?','O que você aprendeu sobre a sua forma de estudar e de resolver problemas?','Se começasse de novo, o que mudaria na ordem ou no jeito de trabalhar?']},
+ {id:'r8',layer:'doc',pages:[1,2],title:'Capítulo 7 · Considerações finais',
+  what:'Feche o relato retomando os objetivos do Capítulo 1.',
+  sections:['7.1 Os objetivos foram alcançados?','7.2 Próximos passos'],
+  questions:['Cada objetivo específico foi cumprido? Como você sabe?','O que gostaria de construir a seguir a partir deste projeto?']}
+];
+
+/* =========================================================
+   ESTADO (localStorage)
+   ========================================================= */
+const KEY='unimar-orientacao-tcc-v1';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){state={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+/* =========================================================
+   RENDERIZAÇÃO DOS PASSOS
+   ========================================================= */
+function fileItem([k,t]){const cls=k==='e'?'edit':k==='c'?'cmd':'';return `<li class="${cls}"><code>${t}</code></li>`}
+function renderSteps(){
+  document.querySelectorAll('[data-steps]').forEach(box=>{
+    const key=box.dataset.steps; let n=0; let html='';
+    STEPS[key].forEach(s=>{
+      if(s.phase){html+=`<div class="phase-title"><strong>${s.phase}</strong><span class="line"></span></div>`;return;}
+      n++; let [ln,lc]=L[s.layer]; const done=!!state[s.id];
+      if(s.pages){ln=`${s.pages[0]} a ${s.pages[1]} págs`;lc='b-domain';}
+      let dl='';
+      if(s.files)dl+=`<dt>Arquivos</dt><dd><ul class="files">${s.files.map(fileItem).join('')}</ul></dd>`;
+      if(s.ref)dl+=`<dt>Modelo</dt><dd>${s.ref}</dd>`;
+      if(s.what)dl+=`<dt>${s.pages?'Objetivo':'O que fazer'}</dt><dd>${s.what}</dd>`;
+      if(s.sections)dl+=`<dt>Seções</dt><dd>${s.sections.join('<br>')}</dd>`;
+      if(s.questions)dl+=`<dt>Perguntas para guiar</dt><dd><ul class="q-list">${s.questions.map(q=>`<li>${q}</li>`).join('')}</ul></dd>`;
+      if(s.include)dl+=`<dt>Inclua</dt><dd>${s.include}</dd>`;
+      if(s.check)dl+=`<dt>Checkpoint</dt><dd>✅ ${s.check}</dd>`;
+      html+=`<div class="step${done?' done':''}" data-id="${s.id}">
+        <div class="step-head" role="button" tabindex="0"><span class="step-num">${done?'✓':n}</span><span class="step-title">${s.title}</span><span class="badge ${lc}">${ln}</span><span class="chev">▶</span></div>
+        <div class="step-body"><dl>${dl}</dl>
+          ${s.hint?`<details class="hint"><summary>💡 Dica</summary><p>${s.hint}</p></details>`:''}
+          ${s.pages?`<label class="pg">Páginas que já escrevi: <input type="number" min="0" step="0.5" data-pg="${s.id}" value="${state['pg_'+s.id]||''}"> <span>(previsto: ${s.pages[0]} a ${s.pages[1]})</span></label>`:''}
+          <button class="btn done-btn ${done?'':'primary'}">${done?'Desmarcar':'Concluí este passo'}</button>
+        </div></div>`;
+    });
+    box.innerHTML=html;
+  });
+}
+/* =========================================================
+   PROGRESSO
+   ========================================================= */
+const groupIds=k=>STEPS[k].filter(s=>s.id).map(s=>s.id);
+function updateProgress(){
+  const groups={...Object.fromEntries(Object.keys(STEPS).map(k=>[k,groupIds(k)]))};
+  let all=0,done=0;
+  Object.entries(groups).forEach(([k,ids])=>{
+    const d=ids.filter(id=>state[id]).length; all+=ids.length; done+=d;
+    const el=document.querySelector(`[data-count="${k}"]`);
+    if(el){el.textContent=`${d}/${ids.length}`;el.classList.toggle('done',d===ids.length);}
+  });
+  const p=Math.round(done*100/all);
+  document.getElementById('barFill').style.width=p+'%';
+  document.getElementById('pct').textContent=p+'%';
+  const sc=document.getElementById('summaryCard');
+  sc.innerHTML=p===100
+    ? '<strong style="color:var(--success)">🎉 Todos os itens foram concluídos. O TCC está pronto para a revisão do orientador.</strong>'
+    : `<strong>Progresso geral: ${p}%</strong><br><span style="color:var(--muted)">Ainda faltam ${all-done} itens. Os números no menu lateral mostram o que falta em cada parte.</span>`;
+}
+
+/* =========================================================
+   INTERAÇÕES
+   ========================================================= */
+document.addEventListener('click',e=>{
+  const head=e.target.closest('.step-head');
+  if(head){head.parentElement.classList.toggle('open');return;}
+  const btn=e.target.closest('.done-btn');
+  if(btn){
+    const st=btn.closest('.step'); const id=st.dataset.id;
+    state[id]=!state[id]; save();
+    const open=[...document.querySelectorAll('.step.open')].map(s=>s.dataset.id);
+    renderSteps(); open.filter(x=>x!==id).forEach(x=>document.querySelector(`.step[data-id="${x}"]`)?.classList.add('open'));
+    if(state[id]){ // abre o próximo pendente
+      const next=[...document.querySelectorAll(`.step[data-id="${id}"] ~ .step:not(.done)`)][0];
+      if(next){next.classList.add('open');next.scrollIntoView({behavior:'smooth',block:'center'});}
+    } else document.querySelector(`.step[data-id="${id}"]`).classList.add('open');
+    updateProgress(); return;
+  }
+  const exp=e.target.closest('.expandAll');
+  if(exp){const steps=exp.closest('section').querySelectorAll('.step');const anyClosed=[...steps].some(s=>!s.classList.contains('open'));steps.forEach(s=>s.classList.toggle('open',anyClosed));exp.textContent=anyClosed?'Recolher todos':'Expandir todos';}
+});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('step-head')){e.preventDefault();e.target.click();}});
+document.querySelectorAll('.hideDone').forEach(cb=>cb.addEventListener('change',()=>cb.closest('section').classList.toggle('hidden-done',cb.checked)));
+
+function route(){
+  const id=(location.hash||'#visao').slice(1);
+  const page=document.getElementById('page-'+id)?id:'visao';
+  document.querySelectorAll('section.page').forEach(s=>s.classList.toggle('active',s.id==='page-'+page));
+  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
+  document.getElementById('sidebar').classList.remove('open');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+document.getElementById('menuBtn').onclick=()=>document.getElementById('sidebar').classList.toggle('open');
+document.getElementById('themeBtn').onclick=()=>{
+  const r=document.documentElement; const dark=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme=dark?'light':'dark'; try{localStorage.setItem(KEY+'-theme',r.dataset.theme)}catch(e){}
+};
+try{const t=localStorage.getItem(KEY+'-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Limpar todo o progresso salvo?')){state={};save();renderSteps();updateProgress();updatePages();}};
+
+function updatePages(){
+  const total=STEPS.relato.reduce((t,c)=>t+(parseFloat(state['pg_'+c.id])||0),0);
+  document.getElementById('pgNum').textContent=total.toLocaleString('pt-BR');
+  document.getElementById('pgBar').style.width=Math.min(100,total*100/30)+'%';
+  const st=document.getElementById('pgStatus');
+  if(total<20){st.textContent=`Faltam ${(20-total).toLocaleString('pt-BR')} páginas para o mínimo`;st.className='st-low';}
+  else if(total<=30){st.textContent='Dentro da meta ✓';st.className='st-ok';}
+  else{st.textContent=`${(total-30).toLocaleString('pt-BR')} páginas acima do máximo: resuma`;st.className='st-high';}
+}
+document.addEventListener('input',e=>{const id=e.target.dataset.pg;if(!id)return;state['pg_'+id]=e.target.value;save();updatePages();});
+
+function updateCountdown(){
+  const hoje=new Date(); hoje.setHours(0,0,0,0);
+  const prazo=new Date(2027,0,15);
+  const dias=Math.round((prazo-hoje)/86400000);
+  let txt='O prazo de entrega foi encerrado.';
+  if(dias>1) txt=`Faltam ${dias} dias para a entrega.`;
+  else if(dias===1) txt='Falta 1 dia para a entrega.';
+  else if(dias===0) txt='A entrega é hoje!';
+  document.querySelectorAll('.countdown').forEach(el=>el.textContent=txt);
+}
+
+renderSteps(); updateProgress(); updatePages(); updateCountdown(); route();
+</script>
+</body>
+</html>

@@ -1,20 +1,21 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using Unimar.ProjetoAcademico.Domain.Entities;
+﻿using Unimar.ProjetoAcademico.Domain.Entities;
 
 namespace Unimar.ProjetoAcademico.Domain.Interfaces.Repositories;
 
 public interface IRepositoryAlunoFb
 {
-    // CRUD
+    #region Operações de persistência
+
     Task<AlunoFb?> GetByIdAsync(string id);
     Task<IList<AlunoFb>> ListAsync();
     Task<string> AddAsync(AlunoFb aluno);
     Task UpdateAsync(string id, AlunoFb aluno);
     Task DeleteAsync(string id);
 
-    // Exemplos de consultas (didáticos)
+    #endregion
+    
+    #region Filtros e Ordenação
+
     Task<IList<AlunoFb>> ListByNomeAsync(string nome);
     Task<IList<AlunoFb>> ListWhereEqualsAsync(string nome);
     Task<IList<AlunoFb>> ListWhereNotEqualsAsync(string nome);
@@ -27,4 +28,6 @@ public interface IRepositoryAlunoFb
     Task<IList<AlunoFb>> ListOrderDescAsync();
     Task<IList<AlunoFb>> ListLimitAsync();
     Task<IList<AlunoFb>> ListLimitAndOrderAsync();
+
+    #endregion
 }

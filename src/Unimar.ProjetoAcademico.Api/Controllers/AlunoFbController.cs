@@ -5,6 +5,9 @@ using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.Atualizar;
 using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.Excluir;
 using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.Listar;
 using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.Obter;
+using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.ObterPorIdadeContem;
+using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.ObterPorNome;
+using Unimar.ProjetoAcademico.ApplicationService.Commands.AlunoFb.ObterPorNomeExato;
 using Unimar.ProjetoAcademico.ApplicationService.DTOs;
 using Unimar.ProjetoAcademico.ApplicationService.Interfaces.Services;
 
@@ -19,6 +22,30 @@ public class AlunoFbController(IAppServiceAlunoFb appServiceAlunoFb) : UnimarCon
     public async Task<IActionResult> Obter([FromQuery] string id)
     {
         var commandResponse = await appServiceAlunoFb.Obter(new AlunoFbObterRequest(id));
+        return RespostaCustomizada(commandResponse);
+    }
+
+    [HttpGet("obter-por-nome")]
+    [ProducesResponseType(typeof(CommandResponse<IEnumerable<AlunoFbObterPorNomeResponse>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObterPorNome([FromQuery] string nome)
+    {
+        var commandResponse = await appServiceAlunoFb.ObterPorNome(new AlunoFbObterPorNomeRequest(nome));
+        return RespostaCustomizada(commandResponse);
+    }
+
+    [HttpGet("obter-por-nome-exato")]
+    [ProducesResponseType(typeof(CommandResponse<IEnumerable<AlunoFbObterPorNomeExatoResponse>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObterPorNomeExato([FromQuery] string nome)
+    {
+        var commandResponse = await appServiceAlunoFb.ObterPorNomeExato(new AlunoFbObterPorNomeExatoRequest(nome));
+        return RespostaCustomizada(commandResponse);
+    }
+
+    [HttpGet("obter-por-idade-contem")]
+    [ProducesResponseType(typeof(CommandResponse<IEnumerable<AlunoFbObterPorIdadeContemResponse>>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> ObterPorIdadeContem([FromQuery] int idade01, [FromQuery] int idade02)
+    {
+        var commandResponse = await appServiceAlunoFb.ObterPorIdadeContem(new AlunoFbObterPorIdadeContemRequest(idade01, idade02));
         return RespostaCustomizada(commandResponse);
     }
 
